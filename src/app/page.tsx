@@ -23,7 +23,7 @@ export default function TodosPage() {
   const [newTodo, setNewTodo] = useState("");
   const [page, setPage] = useState(1);
 
-  const { data, isLoading } = useTodos(page);
+  const { data, isLoading, isFetching } = useTodos(page);
   const addMutation = useAddTodo();
 
   if (!hydrated) return null;
@@ -67,19 +67,15 @@ export default function TodosPage() {
 
       {/* Todo List */}
       <ul className="flex flex-col gap-2">
-        {data?.todos?.map((todo) => (
-          <li key={todo.id} className="p-2 border rounded">
-            {todo.todo} {todo.completed ? "(Done)" : ""}
-          </li>
-        ))}
-        {isLoading && (
-          <>
-            {" "}
-            {Array.from({ length: 10 }).map((_, i) => (
-              <Skeleton key={i} className="p-5" />
+        {isLoading || isFetching
+          ? Array.from({ length: 10 }).map((_, i) => (
+              <Skeleton key={i} className="h-[43px]" />
+            ))
+          : data?.todos.map((todo) => (
+              <li key={todo.id} className="p-2 border rounded">
+                {todo.todo} {todo.completed ? "(Done)" : ""}
+              </li>
             ))}
-          </>
-        )}
       </ul>
 
       {/* Pagination */}
